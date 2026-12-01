@@ -1,0 +1,25 @@
+# Lancement complet en local : docker compose up --build
+# Prérequis : fichier backend/.env (clés Stripe) et variables VITE_* exportées pour le frontend.
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    ports: ["27017:27017"]
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/itstore   # remplace l'URI Atlas par le Mongo du compose
+      CLIENT_URL: http://localhost:8080
+    ports: ["5000:5000"]
+    depends_on: [mongo]
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5000/api
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY}
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes:
+  mongo-data:
